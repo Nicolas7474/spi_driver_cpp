@@ -1,5 +1,0 @@
-C:/Users/Intel NUC/STM32CubeIDE/workspace_1.19.0/spi_driver_cpp/build/CMakeFiles/spi_driver_cpp.dir
-C:/Users/Intel NUC/STM32CubeIDE/workspace_1.19.0/spi_driver_cpp/build/CMakeFiles/flash.dir
-C:/Users/Intel NUC/STM32CubeIDE/workspace_1.19.0/spi_driver_cpp/build/CMakeFiles/reset.dir
-C:/Users/Intel NUC/STM32CubeIDE/workspace_1.19.0/spi_driver_cpp/build/CMakeFiles/edit_cache.dir
-C:/Users/Intel NUC/STM32CubeIDE/workspace_1.19.0/spi_driver_cpp/build/CMakeFiles/rebuild_cache.dir

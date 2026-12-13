@@ -1,7 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"C:/Users/Intel NUC/STM32CubeIDE/workspace_1.19.0/spi_driver_cpp/build/cmake_install.cmake"
-	],
-	"Parallel" : false
-}
