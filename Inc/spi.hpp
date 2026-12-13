@@ -120,7 +120,7 @@ __attribute__((always_inline)) inline
 BareM_Status SpiDriver::Receive_DMA(std::span<uint8_t> rxData) {
 	// First CLK edge delay reduced -200ns with function inlining
 
-	if (rxData.empty()) return BareM_Status::ERROR;
+	if (rxData.empty() || rxData.size() > UINT16_MAX) return BareM_Status::ERROR; // FIX: NDTR is 16-bit
 
 	// Fast guard: Compiler assumes this if statement is false
 	// and places the hot registration blitting directly in the pipeline stream.
@@ -166,11 +166,11 @@ BareM_Status SpiDriver::Transmit_DMA(std::span<const uint8_t> txdata)
     // Fast guard: READY is the normal case
     if (__builtin_expect(m_state != SpiState::READY, 0))
     {
-        uint32_t timeout_ct = GetSysTick() + 10;
+        const uint32_t startTick = GetSysTick(); // FIX: wrap-safe timeout (same as W5500 version)
 
         while (m_state != SpiState::READY)
         {
-            if (GetSysTick() > timeout_ct)
+            if ((GetSysTick() - startTick) >= 10)
             {
                 m_state = SpiState::READY;
                 return BareM_Status::TIMEOUT;
@@ -215,7 +215,7 @@ __attribute__((always_inline)) inline
 BareM_Status SpiDriver::TransmitReceive_DMA(std::span<const uint8_t> txData, std::span<uint8_t> rxData) {
 	// First MOSI byte delay reduced -250ns with function inlining
 
-	if (__builtin_expect(txData.empty() || txData.size() != rxData.size(), 0)) {
+	if (__builtin_expect(txData.empty() || txData.size() != rxData.size() || txData.size() > UINT16_MAX, 0)) { // FIX: NDTR is 16-bit
 		return BareM_Status::ERROR;
 	}
 
@@ -280,9 +280,9 @@ BareM_Status SpiDriver::Receive(std::span<uint8_t> rxData, uint32_t timeoutMs) {
         config.spi->DR = 0x00; // FAST KICK: Instantly start generating clock pulses!
     } else {
         // FALLBACK: Wait for a background task or prior transfer to finish
-        uint32_t timeout_ct = GetSysTick() + timeoutMs;
+        const uint32_t startTick = GetSysTick(); // FIX: wrap-safe timeout (same as W5500 version)
         while (m_state != SpiState::READY) {
-            if (GetSysTick() > timeout_ct) {
+            if ((GetSysTick() - startTick) >= timeoutMs) {
                 return BareM_Status::TIMEOUT;
             }
         }

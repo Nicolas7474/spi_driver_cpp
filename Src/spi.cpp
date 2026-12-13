@@ -385,6 +385,19 @@ void SpiDriver::Handle_DMA_TX_IRQ()
         // DMA TC can occur while the final SPI bit is still shifting.
         while (config.spi->SR & SPI_SR_BSY);
 
+        // FIX: the RX stream may still be busy when TX completes: it reads the
+        // last byte from SPI->DR and, in FIFO mode (DMDIS), flushes up to 15
+        // bytes into the RX buffer afterwards. Wait until the hardware clears
+        // EN (end of RX transfer, FIFO flushed) before reporting READY, so the
+        // caller never reads an incomplete buffer and the next transfer never
+        // has a byte stolen by a still-running RX stream.
+        // Bounded: if it ever expires, the behaviour is the same as before.
+        for (uint32_t guard = 10000U;
+             (config.rxStream->CR & DMA_SxCR_EN) && (guard > 0U);
+             --guard)
+        {
+        }
+
         m_state = SpiState::READY;
 
         if (previousState == SpiState::BUSY_TX_RX)
